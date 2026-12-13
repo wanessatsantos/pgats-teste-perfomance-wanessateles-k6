@@ -2,7 +2,7 @@
 
 Testes de performance da [E-commerce Performance Lab API](https://github.com/tiagotaq/ecommerce_performance_lab_api).
 
-SLO de todos os endpoints: duração média de até **400 ms** e no máximo **1% de erros**.
+SLO definido nos thresholds dos requests executados durante a carga: duração média de até **400 ms** e no máximo **1% de erros**. As chamadas feitas apenas no `setup()` não entram nesses thresholds por endpoint.
 
 ## Objetivo
 
@@ -44,6 +44,7 @@ services/produtos.js         status, listagem e busca
 utils/config.js              endereço da API
 test/compra.js               jornada de compra (modelo fechado)
 test/busca.js                catálogo (modelo aberto)
+test/cadastro.js             fluxo simples de cadastro e login
 ```
 
 ## Como executar
@@ -100,13 +101,27 @@ Já `connection refused` indica que a API está desligada: nesse caso, o resulta
 
 ### 1. Rampup e Rampdown (stages)
 
-Em `options.scenarios` de `test/compra.js` e `test/busca.js`. A carga sobe em 30s, se mantém por 1min e desce em 30s.
+Em `options.scenarios` de `test/compra.js` e `test/busca.js`. Ambos sobem em 30s, mantêm a carga por 1min e descem em 30s. Compra usa até 20 VUs; busca aumenta de 1 para 50 iterações por segundo.
 
 ```javascript
+// test/compra.js: modelo fechado
+executor: 'ramping-vus',
 stages: [
   { duration: '30s', target: 20 }, // rampup
   { duration: '1m', target: 20 },
   { duration: '30s', target: 0 },  // rampdown
+],
+```
+
+```javascript
+// test/busca.js: modelo aberto
+executor: 'ramping-arrival-rate',
+startRate: 1,
+timeUnit: '1s',
+stages: [
+  { duration: '30s', target: 50 },
+  { duration: '1m', target: 50 },
+  { duration: '30s', target: 0 },
 ],
 ```
 
@@ -155,7 +170,7 @@ Em `test/compra.js`, o token devolvido pelo login é usado no carrinho e no pedi
 ```javascript
 const token = res.json('token');
 // ...
-adicionarAoCarrinho(token, dados.produtoIds[__ITER % dados.produtoIds.length]);
+adicionarProdutoAoCarrinho(token, dados.produtoIds[__ITER % dados.produtoIds.length]);
 criarPedido(token);
 ```
 
@@ -171,7 +186,7 @@ Para usar outro endereço: `k6 run -e BASE_URL=http://endereco:porta test/compra
 
 ### 8. Data Driven Test com SharedArray
 
-Em `test/busca.js`, a massa de `fixtures/massaDeDados.json` é carregada uma vez e compartilhada entre os usuários virtuais. Cada iteração usa um produto diferente.
+Em `test/busca.js`, a massa de `fixtures/massaDeDados.json` é carregada uma vez e compartilhada entre os usuários virtuais. O índice de cada iteração seleciona um produto da massa, voltando ao início quando chega ao fim.
 
 ```javascript
 const buscas = new SharedArray('buscas', function () {
@@ -237,8 +252,8 @@ Requisições, geração de dados e configuração ficam separadas dos cenários
 
 ```javascript
 import { novoUsuario } from '../helpers/dados.js';
-import { registrar, login } from '../services/auth.js';
-import { adicionarAoCarrinho, criarPedido } from '../services/loja.js';
+import { registrarUsuario, loginDoUsuario } from '../services/auth.js';
+import { adicionarProdutoAoCarrinho, criarPedido } from '../services/loja.js';
 ```
 
 ## Endpoints fora do SLO
