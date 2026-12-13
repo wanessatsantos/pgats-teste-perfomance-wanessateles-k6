@@ -39,13 +39,9 @@ Avaliar o desempenho da API de E-commerce com K6, aplicando os 13 conceitos de t
 fixtures/massaDeDados.json   massa de dados das buscas
 helpers/dados.js             geração de dados dinâmicos
 services/                    requisições (auth.js, loja.js, produtos.js)
-scenarios/compra.js          jornada de compra
-scenarios/catalogo.js        busca e listagem de produtos
 utils/config.js              endereço da API
-utils/setup.js               preparação antes da carga
-utils/opcoes.js              cargas, stages e thresholds
-test/principal.js            todos os requisitos, carga leve
-test/bonus.js                carga alta, evidencia o que está fora do SLO
+test/principal.js            teste completo em carga leve
+test/bonus.js                teste completo em carga alta
 ```
 
 ## Como executar
@@ -102,43 +98,42 @@ Já `connection refused` indica que a API está desligada: nesse caso, o resulta
 
 ### 1. Rampup e Rampdown (stages)
 
-Em `estagios()` de `utils/opcoes.js`, usado pelos dois cenários. A carga sobe em 30s, se mantém por 1min e desce em 30s.
+Em `options.scenarios` dos dois testes, os `stages` sobem a carga em 30s, mantêm por 1min e descem em 30s.
 
 ```javascript
-stages: [
-  { duration: '30s', target: alvo }, // rampup
-  { duration: '1m', target: alvo },
-  { duration: '30s', target: 0 },  // rampdown
-],
+      stages: [
+        { duration: '30s', target: 20 }, 
+        { duration: '1m', target: 20 },
+        { duration: '30s', target: 0 },  
+      ],
 ```
 
 ### 2. Think Time (sleep)
 
-Em `scenarios/compra.js`, simula a pausa do usuário entre as ações. O `scenarios/catalogo.js` não usa `sleep`, pois no modelo aberto o ritmo é definido pela taxa de chegada.
+Na função `compra()`, simula a pausa do usuário. O `catalogo()` não usa `sleep`, pois no modelo aberto o ritmo é a taxa de chegada.
 
 ```javascript
-const token = res.json('token');
-sleep(1);
+sleep(1); 
 ```
 
 ### 3. Checks
 
-Validam cada resposta em `scenarios/compra.js` e `scenarios/catalogo.js`.
+Nas funções `compra()` (cadastro, login, carrinho e pedido) e `catalogo()` (busca e listagem).
 
 ```javascript
-check(res, {
-  'busca 200': (r) => r.status === 200,
-  'encontrou produtos': (r) => r.status === 200 && r.json('total') > 0,
-});
+  check(res, {
+    'Deve buscar produtos com sucesso': (r) => r.status === 200,
+    'Deve encontrar produtos': (r) => r.status === 200 && r.json('total') > 0,
+  });
 ```
 
 ### 4. Thresholds
 
-Criados por endpoint em `montarOpcoes()` de `utils/opcoes.js`, usando a tag `name` definida em `services/`.
+Em `options.thresholds`, por endpoint, usando a tag `name` definida em `services/`.
 
 ```javascript
-thresholds[`http_req_duration{name:${nome}}`] = ['avg<400'];
-thresholds[`http_req_failed{name:${nome}}`] = ['rate<=0.01'];
+'http_req_duration{name:busca}': ['avg<400'],
+'http_req_failed{name:busca}': ['rate<=0.01'],
 ```
 
 ### 5. Geração dinâmica de dados
@@ -147,46 +142,41 @@ A função `novoUsuario()` de `helpers/dados.js` gera um e-mail único para cada
 
 ```javascript
 const id = `${Date.now()}_${__VU}_${__ITER}`;
-return { name: `Usuario ${id}`, email: `user_${id}@teste.com`, password: '123456' };
+email: `user_${id}@teste.com`
 ```
 
 ### 6. Reaproveitamento de dados
 
-Em `scenarios/compra.js`, o token devolvido pelo login é usado no carrinho e no pedido.
+Em `compra()`, o token do login é usado no carrinho e no pedido.
 
 ```javascript
 const token = res.json('token');
 // ...
-adicionarProdutoAoCarrinho(token, dados.produtoIds[__ITER % dados.produtoIds.length]);
+adicionarProdutoAoCarrinho(token, productId);
 criarPedido(token);
 ```
 
 ### 7. Variáveis de ambiente
 
-Em `utils/config.js`, importado pelos arquivos de `services/`.
+Em `utils/config.js`, importado pelos arquivos de `services/`. Uso: `k6 run -e BASE_URL=http://endereco:porta test/principal.js`.
 
 ```javascript
 export const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
 ```
 
-Para usar outro endereço: `k6 run -e BASE_URL=http://endereco:porta test/principal.js`.
-
 ### 8. Data Driven Test com SharedArray
 
-Em `scenarios/catalogo.js`, a massa de `fixtures/massaDeDados.json` é carregada uma vez e compartilhada entre os usuários virtuais.
+Nos dois testes, `fixtures/massaDeDados.json` é carregado uma vez e compartilhado entre os usuários virtuais.
 
 ```javascript
 const produtos = new SharedArray('produtos', function () {
   return JSON.parse(open('../fixtures/massaDeDados.json')).items;
 });
-// ...
-const produto = produtos[__ITER % produtos.length];
-const res = buscarProdutos(produto.name, produto.categoryId);
 ```
 
 ### 9. Função setup
 
-Em `utils/setup.js`, roda uma vez antes da carga: verifica se a API está no ar e busca os IDs dos produtos.
+A função `setup()` roda uma vez antes da carga: verifica a API e busca os IDs dos produtos.
 
 ```javascript
 export function setup() {
@@ -200,58 +190,54 @@ export function setup() {
 
 ### 10. Métricas customizadas
 
-Em `scenarios/compra.js`: um `Trend` para o tempo de criação do pedido e um `Counter` para os pedidos criados.
+Um `Trend` para o tempo de criação do pedido e um `Counter` para os pedidos criados.
 
 ```javascript
 const duracaoPedido = new Trend('duracao_pedido', true);
 const pedidosCriados = new Counter('pedidos_criados');
-// ...
-duracaoPedido.add(pedido.timings.duration);
-pedidosCriados.add(1); // somente quando o pedido é criado
 ```
 
 ### 11. Modelo fechado (usuários virtuais)
 
-Em `utils/opcoes.js`, com até 2 usuários no `principal.js` e 20 no `bonus.js`. Cada um só inicia uma nova iteração ao terminar a anterior.
+Cenário `fechado`: até 2 usuários no `principal.js` e 20 no `bonus.js`.
 
 ```javascript
-fechado: {
-  executor: 'ramping-vus',
-  exec: 'compra',
-  stages: estagios(usuarios),
-},
+    fechado: {
+      executor: 'ramping-vus',
+      exec: 'compra',
 ```
 
 ### 12. Modelo aberto (throughput)
 
-Em `utils/opcoes.js`, com até 2 iterações por segundo no `principal.js` e 50 no `bonus.js` (cada uma faz 2 requisições), mesmo que a API fique lenta.
+Cenário `aberto`: até 2 iterações por segundo no `principal.js` e 50 no `bonus.js`.
 
 ```javascript
-executor: 'ramping-arrival-rate',
-startRate: 1,
-timeUnit: '1s',
-preAllocatedVUs: 50,
-maxVUs: 400,
+    aberto: {
+      executor: 'ramping-arrival-rate',
+      exec: 'catalogo',
+      startRate: 1,
+      timeUnit: '1s',
+      preAllocatedVUs: 50,
+      maxVUs: 400,
 ```
 
 ### 13. Modularização
 
-Requisições, cenários, dados e configuração ficam separados. Os arquivos de `test/` apenas os combinam.
+As requisições ficam em `services/`, os dados em `helpers/` e a configuração em `utils/`. Os testes importam essas funções.
 
 ```javascript
-import { montarOpcoes } from '../utils/opcoes.js';
-
-export { setup } from '../utils/setup.js';
-export { compra } from '../scenarios/compra.js';
-export { catalogo } from '../scenarios/catalogo.js';
+import { novoUsuario } from '../helpers/dados.js';
+import { registrarUsuario, loginDoUsuario } from '../services/auth.js';
+import { adicionarProdutoAoCarrinho, criarPedido } from '../services/loja.js';
+import { verificarStatus, listarProdutos, buscarProdutos } from '../services/produtos.js';
 ```
 
 ## Endpoints fora do SLO
 
 | Endpoint | Métrica | Encontrado | SLO |
 |---|---|---|---|
-| `POST /orders` | Taxa de erro | 89,49% (528 de 590) | até 1% |
-| `GET /search/products` | Duração média | 1,85 s | até 400 ms |
-| `GET /products` | Duração média | 2,02 s | até 400 ms |
+| `POST /orders` | Taxa de erro | 91,18% (538 de 590) | até 1% |
+| `GET /search/products` | Duração média | 1,84 s | até 400 ms |
+| `GET /products` | Duração média | 2,01 s | até 400 ms |
 
 Valores de uma execução local do `test/bonus.js`; podem variar entre execuções.
