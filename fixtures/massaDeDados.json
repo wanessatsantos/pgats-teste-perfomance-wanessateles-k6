@@ -1,0 +1,188 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Notebook Pro 15 1",
+      "description": "Produto de qualidade da categoria Electronics",
+      "categoryId": 1,
+      "price": 49.9,
+      "stock": 20,
+      "createdAt": "2026-12-12T20:16:30.929Z"
+    },
+    {
+      "id": 2,
+      "name": "Smartphone X 1",
+      "description": "Produto de qualidade da categoria Computers",
+      "categoryId": 2,
+      "price": 87.33,
+      "stock": 21,
+      "createdAt": "2026-12-12T20:15:30.929Z"
+    },
+    {
+      "id": 3,
+      "name": "Headphone Wireless 1",
+      "description": "Produto de qualidade da categoria Smartphones",
+      "categoryId": 3,
+      "price": 124.76,
+      "stock": 22,
+      "createdAt": "2026-12-12T20:14:30.929Z"
+    },
+    {
+      "id": 4,
+      "name": "Gaming Keyboard 1",
+      "description": "Produto de qualidade da categoria Gaming",
+      "categoryId": 4,
+      "price": 162.19,
+      "stock": 23,
+      "createdAt": "2026-12-12T20:13:30.929Z"
+    },
+    {
+      "id": 5,
+      "name": "Monitor 27 1",
+      "description": "Produto de qualidade da categoria Books",
+      "categoryId": 5,
+      "price": 199.62,
+      "stock": 24,
+      "createdAt": "2026-12-12T20:12:30.929Z"
+    },
+    {
+      "id": 6,
+      "name": "Livro JavaScript 1",
+      "description": "Produto de qualidade da categoria Home",
+      "categoryId": 6,
+      "price": 237.05,
+      "stock": 25,
+      "createdAt": "2026-12-12T20:11:30.929Z"
+    },
+    {
+      "id": 7,
+      "name": "Cadeira Ergonomica 1",
+      "description": "Produto de qualidade da categoria Sports",
+      "categoryId": 7,
+      "price": 274.48,
+      "stock": 26,
+      "createdAt": "2026-12-12T20:10:30.929Z"
+    },
+    {
+      "id": 8,
+      "name": "Camera Digital 1",
+      "description": "Produto de qualidade da categoria Audio",
+      "categoryId": 8,
+      "price": 311.91,
+      "stock": 27,
+      "createdAt": "2026-12-12T20:09:30.929Z"
+    },
+    {
+      "id": 9,
+      "name": "Smart TV 55 1",
+      "description": "Produto de qualidade da categoria Kitchen",
+      "categoryId": 9,
+      "price": 349.34,
+      "stock": 28,
+      "createdAt": "2026-12-12T20:08:30.929Z"
+    },
+    {
+      "id": 10,
+      "name": "Running Shoes 1",
+      "description": "Produto de qualidade da categoria Fashion",
+      "categoryId": 10,
+      "price": 386.77,
+      "stock": 29,
+      "createdAt": "2026-12-12T20:07:30.929Z"
+    },
+    {
+      "id": 11,
+      "name": "Notebook Pro 15 2",
+      "description": "Produto de qualidade da categoria Electronics 2",
+      "categoryId": 11,
+      "price": 424.2,
+      "stock": 30,
+      "createdAt": "2026-12-12T20:06:30.929Z"
+    },
+    {
+      "id": 12,
+      "name": "Smartphone X 2",
+      "description": "Produto de qualidade da categoria Computers 2",
+      "categoryId": 12,
+      "price": 461.63,
+      "stock": 31,
+      "createdAt": "2026-12-12T20:05:30.929Z"
+    },
+    {
+      "id": 13,
+      "name": "Headphone Wireless 2",
+      "description": "Produto de qualidade da categoria Smartphones 2",
+      "categoryId": 13,
+      "price": 499.06,
+      "stock": 32,
+      "createdAt": "2026-12-12T20:04:30.929Z"
+    },
+    {
+      "id": 14,
+      "name": "Gaming Keyboard 2",
+      "description": "Produto de qualidade da categoria Gaming 2",
+      "categoryId": 14,
+      "price": 536.49,
+      "stock": 33,
+      "createdAt": "2026-12-12T20:03:30.929Z"
+    },
+    {
+      "id": 15,
+      "name": "Monitor 27 2",
+      "description": "Produto de qualidade da categoria Books 2",
+      "categoryId": 15,
+      "price": 573.92,
+      "stock": 34,
+      "createdAt": "2026-12-12T20:02:30.929Z"
+    },
+    {
+      "id": 16,
+      "name": "Livro JavaScript 2",
+      "description": "Produto de qualidade da categoria Home 2",
+      "categoryId": 16,
+      "price": 611.35,
+      "stock": 35,
+      "createdAt": "2026-12-12T20:01:30.929Z"
+    },
+    {
+      "id": 17,
+      "name": "Cadeira Ergonomica 2",
+      "description": "Produto de qualidade da categoria Sports 2",
+      "categoryId": 17,
+      "price": 648.78,
+      "stock": 36,
+      "createdAt": "2026-12-12T20:00:30.929Z"
+    },
+    {
+      "id": 18,
+      "name": "Camera Digital 2",
+      "description": "Produto de qualidade da categoria Audio 2",
+      "categoryId": 18,
+      "price": 686.21,
+      "stock": 37,
+      "createdAt": "2026-12-12T19:59:30.929Z"
+    },
+    {
+      "id": 19,
+      "name": "Smart TV 55 2",
+      "description": "Produto de qualidade da categoria Kitchen 2",
+      "categoryId": 19,
+      "price": 723.64,
+      "stock": 38,
+      "createdAt": "2026-12-12T19:58:30.929Z"
+    },
+    {
+      "id": 20,
+      "name": "Running Shoes 2",
+      "description": "Produto de qualidade da categoria Fashion 2",
+      "categoryId": 20,
+      "price": 761.07,
+      "stock": 39,
+      "createdAt": "2026-12-12T19:57:30.929Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 5000,
+  "totalPages": 250
+}
